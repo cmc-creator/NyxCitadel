@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { logAudit } from '@/lib/audit';
@@ -27,6 +28,8 @@ const CreateSchema = z.object({
 export async function GET() {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'qapi');
+  if (planGate) return planGate;
 
   const projects = await prisma.qapiProject.findMany({
     where: { facilityId: session.user.facilityId },
@@ -39,6 +42,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'qapi');
+  if (planGate) return planGate;
 
   const body = await req.json();
   const parsed = CreateSchema.safeParse(body);

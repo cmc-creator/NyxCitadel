@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { logAudit } from '@/lib/audit';
+import { facilityCapReached } from '@/lib/plan-limits';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ export async function GET() {
       facilityType: true,
       isActive: true,
       createdAt: true,
+      parentFacilityId: true,
       _count: {
         select: {
           users: true,
@@ -55,10 +57,42 @@ export async function POST(req: NextRequest) {
     adminName?: string;
     adminEmail?: string;
     adminPassword?: string;
+    parentFacilityId?: string;
   };
 
   if (!body.name?.trim()) {
     return NextResponse.json({ error: 'Facility name is required.' }, { status: 400 });
+  }
+
+  // Account grouping: a facility created under an existing account root
+  // counts toward that account's plan facility cap. A facility created
+  // with no parent starts a new account and is its own root.
+  let parentFacilityId: string | null = null;
+  if (body.parentFacilityId) {
+    const parent = await prisma.facility.findUnique({
+      where: { id: body.parentFacilityId },
+      select: { id: true, parentFacilityId: true },
+    });
+    if (!parent) {
+      return NextResponse.json({ error: 'Parent facility not found.' }, { status: 404 });
+    }
+    if (parent.parentFacilityId) {
+      return NextResponse.json(
+        { error: 'Facilities can only be added under an account root facility.' },
+        { status: 400 },
+      );
+    }
+    parentFacilityId = parent.id;
+
+    // Plan facility cap: block creation when the account is already at
+    // its cap, mirroring the user cap in api/users.
+    const cap = await facilityCapReached(parentFacilityId);
+    if (cap !== null) {
+      return NextResponse.json(
+        { error: `Plan limit reached: this account's plan includes up to ${cap} ${cap === 1 ? 'facility' : 'facilities'}.` },
+        { status: 403 },
+      );
+    }
   }
 
   const facility = await prisma.facility.create({
@@ -71,6 +105,7 @@ export async function POST(req: NextRequest) {
       phone: body.phone ?? null,
       licenseNumber: body.licenseNumber ?? null,
       bedCount: body.bedCount ?? null,
+      parentFacilityId,
     },
   });
 

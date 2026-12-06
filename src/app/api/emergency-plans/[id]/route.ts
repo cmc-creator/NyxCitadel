@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(
@@ -8,6 +9,8 @@ export async function GET(
 ) {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'emergency');
+  if (planGate) return planGate;
 
   const plan = await prisma.emergencyPlan.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },
@@ -22,6 +25,8 @@ export async function PATCH(
 ) {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'emergency');
+  if (planGate) return planGate;
 
   const body = await req.json();
   const updated = await prisma.emergencyPlan.update({
@@ -42,6 +47,8 @@ export async function DELETE(
 ) {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'emergency');
+  if (planGate) return planGate;
 
   await prisma.emergencyPlan.delete({ where: { id: params.id, facilityId: session.user.facilityId } });
   return NextResponse.json({ success: true });

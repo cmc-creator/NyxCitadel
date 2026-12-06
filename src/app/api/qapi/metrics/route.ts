@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { logAudit } from '@/lib/audit';
@@ -22,6 +23,8 @@ const UpsertSchema = z.object({
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'qapi');
+  if (planGate) return planGate;
 
   const { searchParams } = new URL(req.url);
   const year = searchParams.get('year') ? parseInt(searchParams.get('year')!) : undefined;
@@ -42,6 +45,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.facilityId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'qapi');
+  if (planGate) return planGate;
 
   const body = await req.json();
   const parsed = UpsertSchema.safeParse(body);

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(
@@ -8,6 +9,8 @@ export async function GET(
 ) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const survey = await prisma.survey.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },
@@ -29,6 +32,8 @@ export async function PATCH(
 ) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const existing = await prisma.survey.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },

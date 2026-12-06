@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { PDFDocument, PDFPage, PDFFont, StandardFonts, rgb } from 'pdf-lib';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { getBoardReportSummary } from '@/lib/reporting/board-report-summary';
 
 function drawLine(page: PDFPage, y: number, color = rgb(0.88, 0.9, 0.95)) {
@@ -40,6 +41,8 @@ export async function GET() {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'board');
+  if (planGate) return planGate;
 
   const summary = await getBoardReportSummary(session.user.facilityId);
   const pdf = await PDFDocument.create();

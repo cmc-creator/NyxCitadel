@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { Anthropic } from '@anthropic-ai/sdk';
 import { NextRequest, NextResponse } from 'next/server';
@@ -9,6 +10,8 @@ export async function POST(req: NextRequest) {
   try {
     const session = await auth();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const planGate = await moduleGate(session.user.facilityId, 'sentry');
+    if (planGate) return planGate;
 
     const { qocId, investigationNotes, chartData } = await req.json();
 

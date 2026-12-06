@@ -49,6 +49,14 @@ model Facility {
   currentPeriodEnd      DateTime?
   subscriptionPlan      String?
 
+  // Account grouping: a facility with no parent is the root of a customer
+  // account and carries the subscription. Additional facilities in the
+  // same account point at their root here, and plan limits (users,
+  // facility count, modules) are judged by the root's plan.
+  parentFacilityId String?
+  parentFacility   Facility?  @relation("FacilityAccount", fields: [parentFacilityId], references: [id], onDelete: SetNull)
+  childFacilities  Facility[] @relation("FacilityAccount")
+
   // Relations
   users           User[]
   complianceItems ComplianceItem[]

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 
 function letterGrade(score: number): string {
@@ -24,6 +25,8 @@ export async function POST(
 ) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'emergency');
+  if (planGate) return planGate;
 
   const drill = await prisma.drill.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },

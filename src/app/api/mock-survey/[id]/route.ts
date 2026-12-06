@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 
@@ -20,6 +21,8 @@ export async function POST(req: NextRequest, { params }: Params) {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const survey = await prisma.mockSurvey.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },
@@ -90,6 +93,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const survey = await prisma.mockSurvey.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },
@@ -105,6 +110,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const survey = await prisma.mockSurvey.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },

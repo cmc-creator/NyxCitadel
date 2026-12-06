@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const poc = await prisma.planOfCorrection.findFirst({
     where: { id: params.id, facilityId: session.user.facilityId },
@@ -17,6 +20,8 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const body = await req.json();
   const result = await prisma.planOfCorrection.updateMany({

@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'emergency');
+  if (planGate) return planGate;
 
   const drillId = req.nextUrl.searchParams.get('drillId');
   if (!drillId) return NextResponse.json({ error: 'drillId required' }, { status: 400 });
@@ -21,6 +24,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'emergency');
+  if (planGate) return planGate;
 
   const body = await req.json();
   const { drillId, actor, actionType, description, outcomeNotes, issueFlag } = body;

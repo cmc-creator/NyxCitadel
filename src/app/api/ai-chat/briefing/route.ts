@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import Anthropic from '@anthropic-ai/sdk';
 import { prisma } from '@/lib/prisma';
 import { addDays } from 'date-fns';
@@ -9,6 +10,8 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const planGate = await moduleGate(session.user.facilityId, 'sentry');
+  if (planGate) return planGate;
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {

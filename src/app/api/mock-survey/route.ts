@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { logAudit } from '@/lib/audit';
@@ -18,6 +19,8 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const body = await req.json();
   const parsed = CreateMockSurveySchema.safeParse(body);
@@ -49,6 +52,8 @@ export async function GET() {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'surveys');
+  if (planGate) return planGate;
 
   const surveys = await prisma.mockSurvey.findMany({
     where: { facilityId: session.user.facilityId },

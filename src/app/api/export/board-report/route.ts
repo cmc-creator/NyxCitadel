@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
+import { moduleGate } from '@/lib/plan-limits';
 import { prisma } from '@/lib/prisma';
 import { addDays } from 'date-fns';
 
@@ -10,6 +11,8 @@ export async function GET() {
   if (!session?.user?.facilityId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const planGate = await moduleGate(session.user.facilityId, 'board');
+  if (planGate) return planGate;
 
   const facilityId = session.user.facilityId;
   const now = new Date();

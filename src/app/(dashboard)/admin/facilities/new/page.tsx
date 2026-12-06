@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Building2 } from 'lucide-react';
@@ -19,6 +19,17 @@ export default function NewFacilityPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [parentFacilityId, setParentFacilityId] = useState('');
+  const [accountRoots, setAccountRoots] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    fetch('/api/admin/facilities')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: { id: string; name: string; parentFacilityId?: string | null }[]) => {
+        setAccountRoots(rows.filter((r) => !r.parentFacilityId));
+      })
+      .catch(() => setAccountRoots([]));
+  }, []);
 
   const [form, setForm] = useState({
     name: '',
@@ -49,6 +60,7 @@ export default function NewFacilityPage() {
         body: JSON.stringify({
           ...form,
           bedCount: form.bedCount ? parseInt(form.bedCount) : undefined,
+          parentFacilityId: parentFacilityId || undefined,
         }),
       });
       const data = await res.json();
@@ -89,6 +101,22 @@ export default function NewFacilityPage() {
                 placeholder="Riverside General Hospital"
                 className="form-input w-full"
               />
+            </Field>
+
+            <Field label="Account">
+              <select
+                value={parentFacilityId}
+                onChange={(e) => setParentFacilityId(e.target.value)}
+                className="form-input w-full"
+              >
+                <option value="">New account - this facility is the account root</option>
+                {accountRoots.map((r) => (
+                  <option key={r.id} value={r.id}>Add to the account of {r.name}</option>
+                ))}
+              </select>
+              <span className="text-xs text-muted-foreground mt-1 block">
+                Facilities added to an account share that account's plan, including its facility limit.
+              </span>
             </Field>
 
             <Field label="Facility Type">
