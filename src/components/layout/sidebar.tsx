@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { cn } from '@/lib/utils';
+import RateAppLink from './RateAppLink';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -57,6 +58,7 @@ import {
   Flame,
   Building2,
   Upload,
+  Star,
 } from 'lucide-react';
 import { useState, createContext, useContext } from 'react';
 import { X } from 'lucide-react';
@@ -515,6 +517,13 @@ export function Sidebar({ isOpen = false, onClose, isCollapsed = false, onToggle
           {bottomNavItems.map((item) => (
             <NavLink key={item.href} item={item} isCollapsed={isCollapsed} />
           ))}
+          <RateAppLink
+            className={cn('sidebar-link w-full text-left', isCollapsed && 'justify-center')}
+            title={isCollapsed ? 'Leave a Rating' : undefined}
+          >
+            <Star className="w-4 h-4 flex-shrink-0" />
+            {!isCollapsed && <span>Leave a Rating</span>}
+          </RateAppLink>
           <button
             onClick={() => { onClose?.(); signOut({ callbackUrl: '/login' }); }}
             className={cn('sidebar-link w-full text-left text-red-400 hover:text-red-300', isCollapsed && 'justify-center')}
