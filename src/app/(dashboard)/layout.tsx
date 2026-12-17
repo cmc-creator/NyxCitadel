@@ -9,6 +9,7 @@ import { WhatsNew } from '@/components/layout/WhatsNew';
 import { SetupWizard } from '@/components/layout/SetupWizard';
 import { FeatureTour } from '@/components/onboarding/FeatureTour';
 import { IdleTimeout } from '@/components/idle-timeout';
+import NativePushSetup from '@/components/native/NativePushSetup';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -49,6 +50,7 @@ export default async function DashboardLayout({
       <SetupWizard />
       <FeatureTour />
       <IdleTimeout />
+      <NativePushSetup />
     </div>
   );
 }

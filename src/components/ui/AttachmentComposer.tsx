@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Paperclip } from 'lucide-react';
+import { Plus, Paperclip, Camera } from 'lucide-react';
+import { cameraPlugin, isNativeShell } from '@/lib/native';
 
 function inferKindFromMimeType(mimeType: string): string {
   if (!mimeType) return 'DOCUMENT';
@@ -71,6 +72,48 @@ export default function AttachmentComposer({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // Inside the NyxCitadel app, staff can take an evidence photo with the
+  // device camera instead of picking a file. The button only exists in
+  // the app; the photo then flows through the same upload and save path
+  // as a picked file.
+  const [inApp, setInApp] = useState(false);
+  const [cameraBusy, setCameraBusy] = useState(false);
+
+  useEffect(() => {
+    setInApp(isNativeShell());
+  }, []);
+
+  async function handleTakePhoto() {
+    const camera = cameraPlugin();
+    if (!camera || cameraBusy) return;
+    setCameraBusy(true);
+    setError('');
+    try {
+      const photo = await camera.getPhoto({
+        quality: 80,
+        allowEditing: false,
+        resultType: 'uri',
+        source: 'camera',
+        saveToGallery: false,
+      });
+      if (!photo.webPath) throw new Error('The camera did not return a photo.');
+      const response = await fetch(photo.webPath);
+      const blob = await response.blob();
+      const file = new File([blob], `evidence-photo-${Date.now()}.jpg`, {
+        type: blob.type || 'image/jpeg',
+      });
+      setSelectedFile(file);
+      setOpen(true);
+    } catch (photoError: unknown) {
+      const message = (photoError as Error)?.message ?? '';
+      // Closing the camera without taking a photo is not an error.
+      if (!/cancel/i.test(message)) {
+        setError('Could not take a photo. You can still upload a file instead.');
+      }
+    } finally {
+      setCameraBusy(false);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -165,14 +208,27 @@ export default function AttachmentComposer({
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
           <p className="text-xs text-slate-500 mt-0.5">Upload a file directly, or paste an existing file URL for evidence, screenshots, certificates, or survey documentation.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen((current) => !current)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium transition-colors"
-        >
-          {open ? <Paperclip className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          {open ? 'Hide Form' : 'Add Attachment'}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {inApp && (
+            <button
+              type="button"
+              onClick={handleTakePhoto}
+              disabled={cameraBusy}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-medium transition-colors"
+            >
+              <Camera className="w-4 h-4" />
+              {cameraBusy ? 'Opening camera' : 'Take Photo'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setOpen((current) => !current)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium transition-colors"
+          >
+            {open ? <Paperclip className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {open ? 'Hide Form' : 'Add Attachment'}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -207,6 +263,9 @@ export default function AttachmentComposer({
                   className="form-input w-full"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">If selected, this upload is used instead of File URL/File Name.</p>
+                {selectedFile && (
+                  <p className="text-[11px] text-teal-700 mt-1">Ready to upload: {selectedFile.name}</p>
+                )}
             </div>
             <div>
                 <label htmlFor="attachment-file-name" className="block text-xs font-medium text-slate-600 mb-1">File Name</label>

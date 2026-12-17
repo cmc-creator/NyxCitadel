@@ -72,6 +72,7 @@ model Facility {
   surveys         Survey[]
   documents       Document[]
   notifications   Notification[]
+  deviceTokens    DeviceToken[]
   riskAssessments RiskAssessment[]
   qapiMetrics     QapiMetric[]
   qapiProjects    QapiProject[]
@@ -199,6 +200,7 @@ model User {
   assignedCaps        CorrectiveActionPlan[] @relation("CAPAssignee")
   capAuditEntries     CapAuditEntry[]        @relation("CapAuditor")
   notifications       Notification[]
+  deviceTokens        DeviceToken[]
   auditLogs           AuditLog[]
   publishedUpdates    RegulatoryUpdate[]     @relation("PublishedBy")
   comments            Comment[]              @relation("CommentAuthor")
@@ -1299,6 +1301,26 @@ model Notification {
   createdAt   DateTime         @default(now())
 
   @@map("notifications")
+}
+
+// Push notification device tokens from the store apps (iOS first).
+// Registered by the app through POST /api/devices once the user allows
+// notifications; src/lib/notifications/push.ts sends through APNs and
+// deletes tokens Apple reports as gone.
+model DeviceToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  facilityId String
+  facility   Facility @relation(fields: [facilityId], references: [id])
+  platform   String
+  token      String   @unique
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([facilityId])
+  @@map("device_tokens")
 }
 
 enum NotificationType {

@@ -1,6 +1,7 @@
 ﻿import { prisma } from '@/lib/prisma';
 import { NotificationType } from '@prisma/client';
 import { sendNotificationEmail } from '@/lib/notifications/email';
+import { sendPushToUser } from '@/lib/notifications/push';
 import { getNotificationPreferences } from '@/lib/notifications/preferences';
 
 interface AlertInput {
@@ -307,6 +308,15 @@ export async function generateComplianceAlerts({ userId, facilityId, deliverEmai
           text: `${alert.message}\n\nOpen in NyxCitadel: ${alert.linkUrl}`,
         });
       }
+
+      // Same alert to the app on their phone, when they have it. Quiet
+      // no-op for everyone else (no device registered, or APNs not set
+      // up yet); the helper never throws.
+      await sendPushToUser(userId, {
+        title: alert.title,
+        body: alert.message,
+        linkUrl: alert.linkUrl,
+      });
     }
   }
 
@@ -373,6 +383,11 @@ export async function generateTrainingMilestoneAlerts(facilityId: string): Promi
             linkUrl: '/education/training',
           },
         });
+        await sendPushToUser(employee.id, {
+          title,
+          body: `Your required training "${rec.trainingName}" is due in ${daysUntil} days. Complete it to avoid a scheduling lockout.`,
+          linkUrl: '/education/training',
+        });
       }
     }
 
@@ -406,6 +421,11 @@ export async function generateTrainingMilestoneAlerts(facilityId: string): Promi
               message: `${rec.staffName} in your department has required training "${rec.trainingName}" due in ${daysUntil} days. Non-completion triggers a scheduling lockout.`,
               linkUrl: '/trackers/training/compliance',
             },
+          });
+          await sendPushToUser(lead.id, {
+            title: `[Dept] ${title}`,
+            body: `${rec.staffName} in your department has required training "${rec.trainingName}" due in ${daysUntil} days.`,
+            linkUrl: '/trackers/training/compliance',
           });
         }
       }
