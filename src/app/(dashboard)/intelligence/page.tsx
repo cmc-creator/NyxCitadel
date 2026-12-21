@@ -1,6 +1,7 @@
 import React from 'react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   BarChart2, Shield, FileBarChart,
@@ -14,7 +15,8 @@ export const metadata = { title: 'Intelligence' };
 
 export default async function IntelligencePage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
 const [
     openIncidents,

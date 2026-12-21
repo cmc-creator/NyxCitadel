@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { HeartHandshake, ChevronRight, CheckCircle, AlertTriangle, Shield, Clock } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,8 @@ const rightsChecklist = [
 
 export default async function PatientRightsPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const [activeConsents, activeHolds] = await Promise.all([
     prisma.consentRecord.count({ where: { facilityId, status: { in: ['SIGNED', 'VERBAL'] } } }),

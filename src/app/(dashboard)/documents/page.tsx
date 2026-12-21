@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { FileText, Download, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -20,7 +21,8 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 export default async function DocumentsPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const documents = await prisma.document.findMany({
     where: { facilityId },

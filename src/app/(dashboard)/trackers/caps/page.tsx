@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { ClipboardList, Plus, AlertTriangle, Download } from 'lucide-react';
 import Link from 'next/link';
 import { isPast } from 'date-fns';
@@ -16,7 +17,8 @@ export default async function CapsPage({
   searchParams: { status?: string; year?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const year = searchParams.year ? parseInt(searchParams.year, 10) : null;
   const yearStart = year ? new Date(year, 0, 1) : null;
   const yearEnd   = year ? new Date(year + 1, 0, 1) : null;

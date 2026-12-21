@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { Users2, ChevronRight, AlertTriangle, CheckCircle, HeartHandshake, Shield } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WorkforceHealthPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
   const in90 = new Date(now); in90.setDate(in90.getDate() + 90);
   const yearStart = new Date(now.getFullYear(), 0, 1);

@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { BookOpen, Plus, Clock, Send, CheckCircle2, FileEdit } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -26,7 +27,8 @@ const STATUS_ICONS: Record<string, React.ElementType> = {
 
 export default async function ResponsesPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const responses = await prisma.generatedResponse.findMany({
     where: { facilityId },

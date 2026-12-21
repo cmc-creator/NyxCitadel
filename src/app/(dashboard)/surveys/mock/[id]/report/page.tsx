@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, FileText, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -19,7 +19,8 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function SurveyReportPage({ params }: Props) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const survey = await prisma.mockSurvey.findFirst({
     where: { id: params.id, facilityId },

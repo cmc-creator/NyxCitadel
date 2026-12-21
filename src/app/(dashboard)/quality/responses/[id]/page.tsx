@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   Mail,
@@ -39,8 +39,9 @@ function Field({ label, value }: { label: string; value?: React.ReactNode }) {
 
 export default async function ResponseDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
+  if (!session) redirect('/login');
   const response = await prisma.generatedResponse.findFirst({
-    where: { id: params.id, facilityId: session!.user.facilityId },
+    where: { id: params.id, facilityId: session.user.facilityId },
     include: { template: { select: { id: true, name: true, category: true, regulatoryRef: true } } },
   });
   if (!response) notFound();

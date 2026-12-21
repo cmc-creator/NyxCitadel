@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { FileText } from 'lucide-react';
 import PoliciesClient, { PolicyRow } from '@/components/policies/PoliciesClient';
 
@@ -9,7 +10,8 @@ export const metadata = { title: 'Policy & Procedure Tracker | NyxCitadel' };
 
 export default async function PoliciesPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId!;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId!;
 
   const rawPolicies = await prisma.policy.findMany({
     where: { facilityId },

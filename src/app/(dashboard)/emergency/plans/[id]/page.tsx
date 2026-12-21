@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { formatDate } from '@/lib/utils';
 import {
@@ -31,7 +31,8 @@ const PLAN_TYPE_LABELS: Record<string, string> = {
 
 export default async function EmergencyPlanDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const plan = await prisma.emergencyPlan.findFirst({
     where: { id: params.id, facilityId },

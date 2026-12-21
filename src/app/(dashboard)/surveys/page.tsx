@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ClipboardList, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,8 @@ const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
 
 export default async function SurveysPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const surveys = await prisma.survey.findMany({
     where: { facilityId },

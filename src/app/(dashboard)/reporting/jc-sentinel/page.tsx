@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, AlertOctagon, ExternalLink } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -10,7 +11,8 @@ export const metadata = { title: 'JC Sentinel Event Disclosure' };
 
 export default async function JcSentinelPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   // Pull incidents flagged as JC-reportable within the last 12 months
   const sentinelIncidents = await prisma.incidentReport.findMany({

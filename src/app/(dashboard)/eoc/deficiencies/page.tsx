@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { DeficienciesClient } from '@/components/eoc/deficiencies-client';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,8 @@ export const metadata = { title: 'EOC Deficiencies' };
 
 export default async function DeficienciesPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const rows = await prisma.eocDeficiency.findMany({
     where: { facilityId },

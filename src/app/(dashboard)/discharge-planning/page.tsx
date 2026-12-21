@@ -1,6 +1,7 @@
 import { LogOut, Plus, AlertTriangle } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,8 @@ const statusConfig: Record<string, { label: string; classes: string }> = {
 
 export default async function DischargePlanningPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
 
   const plans = await prisma.dischargePlan.findMany({

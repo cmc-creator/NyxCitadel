@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   ChevronLeft,
@@ -19,7 +19,8 @@ export default async function DrillAARPage({
   params: { id: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const [drill, facility] = await Promise.all([
     prisma.drill.findFirst({

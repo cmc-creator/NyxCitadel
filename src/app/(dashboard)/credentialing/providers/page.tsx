@@ -1,6 +1,7 @@
 import { UserCheck, Plus, AlertTriangle, Search } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,8 @@ const privilegeConfig: Record<string, { label: string; color: string }> = {
 
 export default async function ProvidersPage({ searchParams }: { searchParams: { q?: string } }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
   const in90 = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
 

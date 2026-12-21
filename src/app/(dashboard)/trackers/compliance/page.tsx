@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { formatDate, getDueDateStatus } from '@/lib/utils';
 import { ShieldCheck, Plus } from 'lucide-react';
 import Link from 'next/link';
@@ -14,7 +15,8 @@ export default async function ComplianceTrackerPage({
   searchParams: { filter?: string; body?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const items = await prisma.complianceItem.findMany({
     where: {

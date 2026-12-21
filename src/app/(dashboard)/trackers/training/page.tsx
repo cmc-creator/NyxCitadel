@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { formatDate } from '@/lib/utils';
 import { GraduationCap, Plus, AlertTriangle, Download, Grid3x3, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
@@ -18,7 +19,8 @@ export default async function TrainingPage({
   searchParams: { filter?: string; department?: string; year?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const filter = searchParams.filter;
   const year = searchParams.year ? parseInt(searchParams.year, 10) : null;
   const now = new Date();

@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import {
@@ -152,7 +153,8 @@ const getBoardReportData = unstable_cache(
 
 export default async function BoardReportPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const {
     facility, irLast90, rcaApproved, capsCompleted, capsOpen,

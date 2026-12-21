@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { formatDate, getDueDateStatus } from '@/lib/utils';
 import { BookOpen, Plus, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
@@ -11,7 +12,8 @@ export const metadata = { title: 'Emergency Plans' };
 
 export default async function EmergencyPlansPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const plans = await prisma.emergencyPlan.findMany({
     where: { facilityId },

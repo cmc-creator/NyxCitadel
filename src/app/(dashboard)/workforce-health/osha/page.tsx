@@ -1,13 +1,15 @@
 import { Shield, Plus, AlertTriangle } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { Osha300AButton } from '@/components/workforce/Osha300AButton';
 
 export const dynamic = 'force-dynamic';
 
 export default async function OshaLogPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
   const yearStart = new Date(now.getFullYear(), 0, 1);
 

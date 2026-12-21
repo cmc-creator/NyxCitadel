@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { EquipmentClient } from '@/components/eoc/equipment-client';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,8 @@ export const metadata = { title: 'Equipment PM' };
 
 export default async function EquipmentPmPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const equipment = await prisma.equipmentPm.findMany({
     where: { facilityId },

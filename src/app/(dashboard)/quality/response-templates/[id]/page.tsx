@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   FileText,
@@ -34,8 +34,9 @@ const CATEGORY_STYLES: Record<string, string> = {
 
 export default async function ResponseTemplateDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
+  if (!session) redirect('/login');
   const template = await prisma.responseTemplate.findFirst({
-    where: { id: params.id, facilityId: session!.user.facilityId },
+    where: { id: params.id, facilityId: session.user.facilityId },
     include: {
       _count: { select: { responses: true } },
     },

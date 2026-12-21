@@ -1,6 +1,7 @@
 import { AlertTriangle, Plus, CheckCircle } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,8 @@ const statusConfig: Record<string, { label: string; classes: string }> = {
 
 export default async function RestraintSeclusionPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
   const yearStart = new Date(now.getFullYear(), 0, 1);
 

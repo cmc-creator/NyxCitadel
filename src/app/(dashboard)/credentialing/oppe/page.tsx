@@ -1,6 +1,7 @@
 import { Award, Plus, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,8 @@ const ratingConfig: Record<string, { label: string; color: string }> = {
 
 export default async function OppePage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const records = await prisma.oppeRecord.findMany({
     where: { provider: { facilityId } },

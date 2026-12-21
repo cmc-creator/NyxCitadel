@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { JC_STANDARDS } from '@/lib/jc-standards';
 import { TracerClient } from '@/components/mock-survey/tracer-client';
 
@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function TracerPage({ params }: Props) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const survey = await prisma.mockSurvey.findFirst({
     where: { id: params.id, facilityId },

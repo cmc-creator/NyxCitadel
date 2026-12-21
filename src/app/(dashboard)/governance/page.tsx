@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { Building2, ChevronRight, Users, FileText, CheckCircle, AlertTriangle } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
 export default async function GovernancePage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
   const in30 = new Date(now); in30.setDate(in30.getDate() + 30);
   const in90 = new Date(now); in90.setDate(in90.getDate() + 90);

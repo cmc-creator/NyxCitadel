@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ClipboardCheck, Plus, CheckCircle2, Clock, ListChecks } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -25,7 +26,8 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default async function MockSurveyListPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const surveys = await prisma.mockSurvey.findMany({
     where: { facilityId },

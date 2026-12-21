@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import type { QapiProject } from '@prisma/client';
 import { Plus, Target, AlertTriangle } from 'lucide-react';
@@ -34,7 +35,8 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 export default async function QapiProjectsPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const projects = await prisma.qapiProject.findMany({
     where: { facilityId },

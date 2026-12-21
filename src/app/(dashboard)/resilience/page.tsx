@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { scoreToGrade5, incidentScore, capScore, grievanceScore, grade12ToScore } from '@/lib/grading';
 import {
@@ -26,7 +27,8 @@ export const metadata = { title: 'Resilience Scorecard' };
 
 export default async function ResilienceScorecardPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const since60 = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
 
   // Parallel data fetching

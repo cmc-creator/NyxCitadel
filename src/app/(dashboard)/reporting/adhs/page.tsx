@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, AlertTriangle, ExternalLink } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -10,7 +11,8 @@ export const metadata = { title: 'ADHS IR/IAD Reporting' };
 
 export default async function AdhsPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   // Pull IAD-required incidents from the last 90 days
   const incidents = await prisma.incidentReport.findMany({

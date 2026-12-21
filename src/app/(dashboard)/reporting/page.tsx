@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { BarChart3, AlertTriangle, CheckCircle2, Clock, ChevronRight, Download, FileText } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -73,7 +74,8 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default async function ReportingPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const submissions = await prisma.regulatorySubmission.findMany({
     where: { facilityId },

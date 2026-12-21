@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   ClipboardCheck,
@@ -41,8 +41,9 @@ const FINDING_STATUS_STYLES: Record<string, { badge: string; icon: React.ReactNo
 
 export default async function PocDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
+  if (!session) redirect('/login');
   const poc = await prisma.planOfCorrection.findFirst({
-    where: { id: params.id, facilityId: session!.user.facilityId },
+    where: { id: params.id, facilityId: session.user.facilityId },
     include: { findings: { orderBy: { findingNumber: 'asc' } } },
   });
   if (!poc) notFound();
@@ -54,7 +55,7 @@ export default async function PocDetailPage({ params }: { params: { id: string }
                     poc.status !== 'ACCEPTED' &&
                     poc.status !== 'CLOSED' &&
                     new Date() > poc.responseDeadline;
-  const canApprove = ['ADMIN', 'SUPER_ADMIN'].includes(session!.user.role);
+  const canApprove = ['ADMIN', 'SUPER_ADMIN'].includes(session.user.role);
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -272,8 +273,8 @@ export default async function PocDetailPage({ params }: { params: { id: string }
           <CommentThread
             recordType="POC"
             recordId={poc.id}
-            currentUserId={session!.user.id}
-            currentUserRole={session!.user.role}
+            currentUserId={session.user.id}
+            currentUserRole={session.user.role}
           />
         </div>
       </div>

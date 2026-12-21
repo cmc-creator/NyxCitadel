@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   Siren,
@@ -36,7 +36,8 @@ export default async function DrillDetailPage({
   params: { id: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const drill = await prisma.drill.findFirst({
     where: { id: params.id, facilityId },

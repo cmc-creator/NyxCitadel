@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { formatDate } from '@/lib/utils';
 import { ShieldAlert, Plus, Info, Calendar } from 'lucide-react';
 import Link from 'next/link';
@@ -11,7 +12,8 @@ export const metadata = { title: 'HVA - Hazard Vulnerability Analysis' };
 
 export default async function HvaPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const currentYear = new Date().getFullYear();
 
   const assessments = await prisma.hvaAssessment.findMany({

@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import {
   Archive,
@@ -139,7 +140,8 @@ export default async function ArchivesPage({
   searchParams: { year?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const currentYear = new Date().getFullYear();
   const year = parseInt(searchParams.year ?? String(currentYear - 1), 10);

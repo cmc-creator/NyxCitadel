@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { formatDate } from '@/lib/utils';
 import {
   Siren,
@@ -18,7 +19,8 @@ export const metadata = { title: 'Emergency Management' };
 
 export default async function EmergencyManagementPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const now = new Date();
   const in90 = addDays(now, 90);
 

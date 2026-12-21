@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { formatDate } from '@/lib/utils';
 import { Siren, Plus, Info, Download } from 'lucide-react';
 import Link from 'next/link';
@@ -15,7 +16,8 @@ export default async function DrillsPage({
   searchParams: { status?: string; type?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const drills = await prisma.drill.findMany({
     where: {

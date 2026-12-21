@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldAlert, Plus, ClipboardCheck, Clock, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -39,7 +40,8 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default async function RiskAssessmentsPage() {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const assessments = await prisma.riskAssessment.findMany({
     where: { facilityId },

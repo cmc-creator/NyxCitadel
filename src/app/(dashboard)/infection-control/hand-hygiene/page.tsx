@@ -1,12 +1,14 @@
 import { Droplets, Plus, TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HandHygienePage({ searchParams }: { searchParams: { unit?: string } }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const audits = await prisma.handHygieneAudit.findMany({
     where: {

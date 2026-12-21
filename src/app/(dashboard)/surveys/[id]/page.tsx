@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { formatDate } from '@/lib/utils';
 import { ClipboardList, ArrowLeft, AlertTriangle, CheckCircle2, Clock, ShieldCheck, Pencil } from 'lucide-react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { DeleteButton } from '@/components/ui/DeleteButton';
 import AttachmentPanel from '@/components/ui/AttachmentPanel';
 import AttachmentComposer from '@/components/ui/AttachmentComposer';
@@ -35,10 +35,11 @@ const SURVEY_TYPE_LABELS: Record<string, string> = {
 
 export default async function SurveyDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
+  if (!session) redirect('/login');
 
   const [survey, attachments] = await Promise.all([
     prisma.survey.findFirst({
-      where: { id: params.id, facilityId: session!.user.facilityId },
+      where: { id: params.id, facilityId: session.user.facilityId },
       include: {
         cap: { select: { id: true, capNumber: true, title: true, status: true } },
         plansOfCorrection: {
@@ -49,7 +50,7 @@ export default async function SurveyDetailPage({ params }: { params: { id: strin
     }),
     prisma.attachment.findMany({
       where: {
-        facilityId: session!.user.facilityId,
+        facilityId: session.user.facilityId,
         sourceType: 'SURVEY',
         sourceId: params.id,
       },

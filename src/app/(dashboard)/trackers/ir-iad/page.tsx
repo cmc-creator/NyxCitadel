@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { FileWarning, Plus, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -50,7 +51,8 @@ export default async function IrIadPage({
   searchParams: { year?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
   const year = searchParams.year ? parseInt(searchParams.year, 10) : null;
   const yearStart = year ? new Date(year, 0, 1) : null;
   const yearEnd   = year ? new Date(year + 1, 0, 1) : null;

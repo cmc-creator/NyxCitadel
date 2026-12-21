@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { redirect } from 'next/navigation';
 import { AlertTriangle, Plus, Download } from 'lucide-react';
 import Link from 'next/link';
 import { PrintButton } from '@/components/ui/PrintButton';
@@ -15,7 +16,8 @@ export default async function IncidentsPage({
   searchParams: { status?: string; type?: string };
 }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const incidents = await prisma.incident.findMany({
     where: {

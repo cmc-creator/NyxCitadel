@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { formatDate } from '@/lib/utils';
 import {
@@ -38,7 +38,8 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 export default async function QapiProjectDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
-  const facilityId = session!.user.facilityId;
+  if (!session) redirect('/login');
+  const facilityId = session.user.facilityId;
 
   const p = await prisma.qapiProject.findFirst({
     where: { id: params.id, facilityId },
