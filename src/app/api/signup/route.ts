@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSmtpReadiness, sendEmail, verifySmtpConnection } from '@/lib/email';
+import { getSmtpReadiness, sendEmail } from '@/lib/email';
 import { getOnboardingWelcomeEmail } from '@/lib/email-templates';
+import { prisma } from '@/lib/prisma';
+import type { DemoRequest } from '@prisma/client';
 import { enforceRateLimit } from '@/lib/security/rate-limit';
 
 const schema = z.object({
@@ -37,21 +39,58 @@ export async function POST(req: NextRequest) {
 
   const { name, email, facility, facilityType, beds, phone, message } = parsed.data;
 
-  const smtpReadiness = getSmtpReadiness();
+  // 1. Save the request first. The database row is the durable record of the
+  // lead, so a mail problem can never make a demo request disappear.
+  let demoRequest: DemoRequest;
+  try {
+    demoRequest = await prisma.demoRequest.create({
+      data: {
+        name,
+        email,
+        facility,
+        facilityType: facilityType ?? null,
+        beds: beds ?? null,
+        phone: phone ?? null,
+        message: message ?? null,
+      },
+    });
+  } catch (error) {
+    console.error('Signup request could not be saved:', error);
+    return NextResponse.json(
+      { error: 'We could not save your request. Please try again, or contact us and we will help you directly.' },
+      { status: 500 },
+    );
+  }
 
-  if (smtpReadiness.ok) {
+  // 2. Send the emails. Delivery state is written back onto the saved row,
+  // and a failed confirmation email is reported honestly to the visitor
+  // instead of showing a success screen over a broken send.
+  const smtpReadiness = getSmtpReadiness();
+  let emailSent = false;
+  let adminNotified = false;
+  let emailError: string | null = null;
+
+  if (!smtpReadiness.ok) {
+    emailError = `SMTP not configured: missing ${smtpReadiness.missing.join(', ')}`;
+    console.error(`[Signup] Request ${demoRequest.id} saved, but email is not configured (${emailError}).`);
+  } else {
     try {
-      // 1. Send acknowledgement email to the prospect
       const welcome = getOnboardingWelcomeEmail({ facilityName: facility, contactName: name, contactEmail: email });
       await sendEmail({ to: email, subject: welcome.subject, html: welcome.html });
+      emailSent = true;
+    } catch (error) {
+      emailError = error instanceof Error ? error.message : 'Confirmation email failed to send';
+      console.error(`[Signup] Request ${demoRequest.id} saved, but the confirmation email failed:`, error);
+    }
 
-      // 2. Notify the sales/admin team
+    if (emailSent) {
       const adminEmail = process.env.ADMIN_EMAIL;
       if (adminEmail) {
-        await sendEmail({
-          to: adminEmail,
-          subject: `New demo request from ${name} - ${facility}`,
-          html: `
+        try {
+          await sendEmail({
+            to: adminEmail,
+            subject: `New demo request from ${name} - ${facility}`,
+            html: `
             <p><strong>Name:</strong> ${name}</p>
             <p><strong>Email:</strong> ${email}</p>
             <p><strong>Facility:</strong> ${facility}</p>
@@ -60,13 +99,34 @@ export async function POST(req: NextRequest) {
             ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ''}
             ${message ? `<p><strong>Message:</strong><br>${message.replace(/\n/g, '<br>')}</p>` : ''}
           `,
-        });
+          });
+          adminNotified = true;
+        } catch (error) {
+          console.error(`[Signup] Request ${demoRequest.id} saved, but the admin notification failed:`, error);
+        }
+      } else {
+        console.error(`[Signup] Request ${demoRequest.id} saved, but ADMIN_EMAIL is not set, so no admin notification was sent.`);
       }
-    } catch (error) {
-      console.warn('Signup email delivery warning (proceeding):', error);
     }
-  } else {
-    console.log(`[Signup Prospect Received] Name: ${name}, Email: ${email}, Facility: ${facility}`);
+  }
+
+  try {
+    await prisma.demoRequest.update({
+      where: { id: demoRequest.id },
+      data: { emailSent, adminNotified, emailError },
+    });
+  } catch (error) {
+    console.error(`[Signup] Could not record email status for request ${demoRequest.id}:`, error);
+  }
+
+  if (!emailSent) {
+    return NextResponse.json(
+      {
+        error:
+          'Your request was saved, but the confirmation email could not be sent. We have your details and will be in touch within 1 business day.',
+      },
+      { status: 502 },
+    );
   }
 
   return NextResponse.json({ ok: true, message: 'Signup request registered successfully' });

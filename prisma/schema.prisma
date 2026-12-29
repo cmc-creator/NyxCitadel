@@ -3488,3 +3488,26 @@ model BoardReport {
   @@index([facilityId, reportYear, reportMonth])
   @@map("board_reports")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Demo Requests (public /signup form - saved before any email is sent)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model DemoRequest {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  facility      String
+  facilityType  String?
+  beds          String?
+  phone         String?
+  message       String?
+  emailSent     Boolean  @default(false)
+  adminNotified Boolean  @default(false)
+  emailError    String?
+  createdAt     DateTime @default(now())
+
+  @@index([email])
+  @@index([createdAt])
+  @@map("demo_requests")
+}
