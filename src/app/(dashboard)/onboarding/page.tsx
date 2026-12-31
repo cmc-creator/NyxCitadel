@@ -44,7 +44,6 @@ const STEPS = [
     icon: CheckCircle2,
     color: 'green',
     links: [
-      { label: 'Feature Walkthrough', href: '/walkthrough', icon: PlayCircle },
       { label: 'User Guide', href: '/guide', icon: BookOpen },
       { label: 'Go to Dashboard', href: '/dashboard', icon: LayoutDashboard, primary: true },
     ],

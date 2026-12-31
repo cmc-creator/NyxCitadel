@@ -5,7 +5,6 @@ import { Sidebar } from './sidebar';
 import { TopBar } from './topbar';
 import { GeniusWalkthrough } from '@/components/onboarding/GeniusWalkthrough';
 import { FloatingAiCoPilot } from '@/components/ai/FloatingAiCoPilot';
-import { DemoModeBanner } from '@/components/shared/DemoModeBanner';
 import { RegulatoryTickerBanner } from '@/components/shared/RegulatoryTickerBanner';
 
 interface LayoutShellProps {
@@ -31,7 +30,6 @@ export function LayoutShell({ user, children }: LayoutShellProps) {
       <div className={`flex-1 transition-all duration-300 flex flex-col min-w-0 ${sidebarCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
         <TopBar user={user} onMenuClick={() => setSidebarOpen(true)} />
         <RegulatoryTickerBanner />
-        <DemoModeBanner />
         <main className="flex-1 p-4 md:p-6 overflow-auto">
           {children}
         </main>

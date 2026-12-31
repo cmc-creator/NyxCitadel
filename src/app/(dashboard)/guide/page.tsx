@@ -156,16 +156,16 @@ export default function GuidePage() {
           </section>
 
           <section className="rounded-2xl border border-teal-500/20 bg-teal-500/8 p-6">
-            <h2 className="text-sm font-bold text-white mb-2">Interactive Walkthrough</h2>
+            <h2 className="text-sm font-bold text-white mb-2">Command Center</h2>
             <p className="text-sm text-slate-300 leading-relaxed mb-4">
-              Step-by-step tour of every module with context on how the pieces connect.
+              Open the command center to work from your facility records.
             </p>
             <Link
-              href="/walkthrough"
+              href="/dashboard"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white"
               style={{ background: 'linear-gradient(135deg, #9a7b2d 0%, #c9a84c 100%)' }}
             >
-              Open Walkthrough <ChevronRight className="w-4 h-4" />
+              Open Dashboard <ChevronRight className="w-4 h-4" />
             </Link>
           </section>
         </div>

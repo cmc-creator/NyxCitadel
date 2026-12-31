@@ -28,7 +28,7 @@ interface RoomCheck {
 export default function LigatureRoundingPage() {
   const [selectedUnit, setSelectedUnit] = useState('Unit 1 (Acute Psych)');
   const [selectedRoom, setSelectedRoom] = useState('Room 104');
-  const [inspectorName, setInspectorName] = useState('Sarah Jenkins (EOC Safety Officer)');
+  const [inspectorName, setInspectorName] = useState('');
 
   const [checks, setChecks] = useState<RoomCheck[]>([
     {

@@ -15,7 +15,6 @@ import Link from 'next/link';
 import { RunAlertsNowButton } from '@/components/admin/RunAlertsNowButton';
 import { AutomationStatusCard } from '@/components/admin/AutomationStatusCard';
 import { ExportDeliveryListCard } from '@/components/admin/ExportDeliveryListCard';
-import { ResetDemoDataButton } from '@/components/admin/ResetDemoDataButton';
 import { RunWeeklyExportsButton } from '@/components/admin/RunWeeklyExportsButton';
 import { QuickAddUserButton } from '@/components/admin/QuickAddUserButton';
 import { AdminQuickActionsToolbar } from '@/components/admin/AdminQuickActionsToolbar';
@@ -41,7 +40,6 @@ export default async function AdminPage() {
   }
 
   const isSuperAdmin = session.user.role === 'SUPER_ADMIN';
-  const demoToolsEnabled = process.env.ENABLE_DEMO_TOOLS === 'true';
 
   const [users, facilities] = await Promise.all([
     prisma.user.findMany({
@@ -115,7 +113,6 @@ export default async function AdminPage() {
               + New Facility
             </Link>
           )}
-          {demoToolsEnabled && <ResetDemoDataButton />}
         </div>
       </div>
 

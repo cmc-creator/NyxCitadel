@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import { UnannouncedSurveyDossierModal } from '@/components/executive/UnannouncedSurveyDossierModal';
+import { formatDate } from '@/lib/utils';
 import { ExecutiveBoardSummaryWidget } from '@/components/executive/ExecutiveBoardSummaryWidget';
 import { SentinelEventCountdownWidget } from '@/components/executive/SentinelEventCountdownWidget';
 import { ComplianceRoiWidget } from '@/components/executive/ComplianceRoiWidget';
@@ -70,11 +71,76 @@ export default async function DashboardPage() {
   const session = await auth();
   if (!session) redirect('/login');
 
-  const facility = session.user.facilityId
-    ? await prisma.facility.findUnique({
-        where: { id: session.user.facilityId },
-        select: { name: true },
+  const facilityId = session.user.facilityId;
+
+  const [facility, contacts, policyCount, documentCount, surveyCount, drillCount, openCapCount, openLigatureCount] = facilityId
+    ? await Promise.all([
+        prisma.facility.findUnique({
+          where: { id: facilityId },
+          select: {
+            name: true,
+            licenseNumber: true,
+            licenseExpiry: true,
+            jcAhcId: true,
+            medicareId: true,
+            medicaidId: true,
+            facilityType: true,
+            bedCount: true,
+            city: true,
+            state: true,
+          },
+        }),
+        prisma.user.findMany({
+          where: { facilityId, isActive: true },
+          select: { id: true, name: true, email: true, title: true, role: true, phone: true },
+          orderBy: { createdAt: 'asc' },
+          take: 6,
+        }),
+        prisma.policy.count({ where: { facilityId } }),
+        prisma.document.count({ where: { facilityId, deletedAt: null } }),
+        prisma.survey.count({ where: { facilityId } }),
+        prisma.drill.count({ where: { facilityId } }),
+        prisma.correctiveActionPlan.count({
+          where: { facilityId, status: { in: ['OPEN', 'IN_PROGRESS', 'OVERDUE', 'EXTENDED'] } },
+        }),
+        prisma.ligatureRiskItem.count({
+          where: { facilityId, status: { in: ['OPEN', 'IN_MITIGATION'] } },
+        }),
+      ])
+    : [null, [], 0, 0, 0, 0, 0, 0];
+
+  const sentinelIncident = facilityId
+    ? await prisma.incidentReport.findFirst({
+        where: { facilityId, adhsReportable: true, adhsReported: false },
+        orderBy: { incidentDate: 'asc' },
+        select: { id: true, irNumber: true, incidentType: true, incidentDate: true },
       })
+    : null;
+
+  const dossierFacility = facility
+    ? {
+        name: facility.name,
+        licenseNumber: facility.licenseNumber,
+        licenseExpiry: facility.licenseExpiry ? formatDate(facility.licenseExpiry) : null,
+        jcAhcId: facility.jcAhcId,
+        medicareId: facility.medicareId,
+        medicaidId: facility.medicaidId,
+        facilityType: facility.facilityType,
+        bedCount: facility.bedCount,
+        city: facility.city,
+        state: facility.state,
+      }
+    : null;
+
+  const dossierCounts = facility
+    ? {
+        policies: policyCount,
+        documents: documentCount,
+        surveys: surveyCount,
+        drills: drillCount,
+        openCaps: openCapCount,
+        openLigatureItems: openLigatureCount,
+      }
     : null;
 
   return (
@@ -89,13 +155,24 @@ export default async function DashboardPage() {
 
           <div className="flex items-center gap-2">
             <PrintButton />
-            <UnannouncedSurveyDossierModal />
+            <UnannouncedSurveyDossierModal facility={dossierFacility} contacts={contacts} counts={dossierCounts} />
           </div>
         </div>
       </div>
 
       {/* State Reporting 24h Countdown Widget */}
-      <SentinelEventCountdownWidget />
+      <SentinelEventCountdownWidget
+        incident={
+          sentinelIncident
+            ? {
+                id: sentinelIncident.id,
+                irNumber: sentinelIncident.irNumber,
+                incidentType: sentinelIncident.incidentType,
+                incidentDate: sentinelIncident.incidentDate.toISOString(),
+              }
+            : null
+        }
+      />
 
       {/* C-Suite Executive Board Summary Widget */}
       <ExecutiveBoardSummaryWidget />
@@ -142,9 +219,9 @@ export default async function DashboardPage() {
         <BookOpen className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
         <div>
           <h3 className="font-semibold text-foreground mb-1">Need a tour?</h3>
-          <p className="text-sm text-muted-foreground mb-3">Click the walkthrough button in the sidebar to get an interactive guided tour of the app.</p>
-          <Link href="/walkthrough" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 transition">
-            Start Interactive Walkthrough <ArrowRight className="w-4 h-4" />
+          <p className="text-sm text-muted-foreground mb-3">Open the user guide for a guided tour of the app.</p>
+          <Link href="/guide" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 transition">
+            Open the User Guide <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

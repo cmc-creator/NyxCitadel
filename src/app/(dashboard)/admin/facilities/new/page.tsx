@@ -98,7 +98,7 @@ export default function NewFacilityPage() {
                 required
                 value={form.name}
                 onChange={(e) => set('name', e.target.value)}
-                placeholder="Riverside General Hospital"
+                placeholder="Facility name"
                 className="form-input w-full"
               />
             </Field>

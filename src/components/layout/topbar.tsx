@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Search, Zap, Menu, Palette, PlayCircle } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { NotificationBell } from '@/components/layout/NotificationBell';
-import { DemoModeToggle } from '@/components/shared/DemoModeToggle';
 import { LiveBrandSwitcherModal } from '@/components/settings/LiveBrandSwitcher';
 import { CommandKModal } from '@/components/layout/CommandKModal';
 import { startGeniusTour } from '@/components/onboarding/GeniusWalkthrough';
@@ -102,13 +101,10 @@ export function TopBar({ user, onMenuClick }: TopBarProps) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 ml-auto">
-          {/* Sales Demo Mode Toggle */}
-          <DemoModeToggle />
-
-          {/* White-Label Brand Switcher */}
+          {/* Facility Brand */}
           <button
             onClick={() => setIsBrandModalOpen(true)}
-            title="Switch Facility White-Label Brand"
+            title="View facility brand"
             className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-muted/60 hover:bg-muted border border-border/60 text-muted-foreground hover:text-foreground transition-all"
           >
             <Palette className="w-3.5 h-3.5 text-citadel-gold" />

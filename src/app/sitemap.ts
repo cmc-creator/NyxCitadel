@@ -8,7 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/signup',
     '/login',
     '/guide',
-    '/walkthrough',
     '/privacy',
     '/terms',
     '/contact',

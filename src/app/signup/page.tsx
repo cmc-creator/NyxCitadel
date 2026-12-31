@@ -116,7 +116,6 @@ export default function SignupPage() {
           </p>
           <div className="mt-5 flex items-center justify-center gap-4 text-sm">
             <Link href="/guide" className="text-muted-foreground/70 hover:text-white transition-colors">Read the user guide</Link>
-            <Link href="/walkthrough" className="text-citadel-gold-light hover:text-citadel-gold transition-colors">Watch the walkthrough</Link>
           </div>
         </div>
 

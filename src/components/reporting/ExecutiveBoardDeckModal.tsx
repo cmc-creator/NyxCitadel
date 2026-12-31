@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   FileText,
   Printer,
@@ -28,12 +28,29 @@ interface ExecutiveBoardDeckModalProps {
 export function ExecutiveBoardDeckModal({
   isOpen,
   onClose,
-  facilityName = 'Riverside General Hospital',
-  complianceScore = 98.4,
-  openCaps = 2,
-  incidentCount = 14,
+  facilityName,
+  complianceScore,
+  openCaps,
+  incidentCount,
 }: ExecutiveBoardDeckModalProps) {
   const [activeSlide, setActiveSlide] = useState(1);
+  const [fetchedFacilityName, setFetchedFacilityName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || facilityName || fetchedFacilityName) return;
+    let cancelled = false;
+    fetch('/api/facility')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.name) setFetchedFacilityName(data.name);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, facilityName, fetchedFacilityName]);
+
+  const displayFacilityName = facilityName ?? fetchedFacilityName ?? 'Facility not recorded';
 
   if (!isOpen) return null;
 
@@ -105,7 +122,7 @@ export function ExecutiveBoardDeckModal({
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-white mt-3">
                   Hospital Compliance & Risk Management Report
                 </h1>
-                <p className="text-base text-teal-300 font-semibold mt-2">{facilityName}</p>
+                <p className="text-base text-teal-300 font-semibold mt-2">{displayFacilityName}</p>
                 <p className="text-xs text-slate-400 mt-1">
                   Prepared for: Board of Directors & Executive Quality Committee • {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                 </p>
@@ -114,20 +131,20 @@ export function ExecutiveBoardDeckModal({
               <div className="grid sm:grid-cols-3 gap-4">
                 <div className="bg-white/5 border border-white/10 rounded-xl p-4">
                   <p className="text-xs text-slate-400">Compliance Health Index</p>
-                  <p className="text-3xl font-black text-teal-400 mt-1">{complianceScore}%</p>
-                  <p className="text-[10px] text-teal-300">TJC / CMS / ADHS Compliant</p>
+                  <p className="text-3xl font-black text-teal-400 mt-1">{complianceScore != null ? `${complianceScore}%` : 'Not recorded'}</p>
+                  <p className="text-[10px] text-teal-300">{complianceScore != null ? 'Score on record' : 'No score on record'}</p>
                 </div>
 
                 <div className="bg-white/5 border border-white/10 rounded-xl p-4">
                   <p className="text-xs text-slate-400">Open CAP Items</p>
-                  <p className="text-3xl font-black text-amber-400 mt-1">{openCaps}</p>
-                  <p className="text-[10px] text-slate-400">On-track for closure</p>
+                  <p className="text-3xl font-black text-amber-400 mt-1">{openCaps ?? 'Not recorded'}</p>
+                  <p className="text-[10px] text-slate-400">Current open items</p>
                 </div>
 
                 <div className="bg-white/5 border border-white/10 rounded-xl p-4">
                   <p className="text-xs text-slate-400">90-Day Incident Total</p>
-                  <p className="text-3xl font-black text-cyan-300 mt-1">{incidentCount}</p>
-                  <p className="text-[10px] text-cyan-400">0 Unreported Sentinels</p>
+                  <p className="text-3xl font-black text-cyan-300 mt-1">{incidentCount ?? 'Not recorded'}</p>
+                  <p className="text-[10px] text-cyan-400">Recorded in the last 90 days</p>
                 </div>
               </div>
             </div>

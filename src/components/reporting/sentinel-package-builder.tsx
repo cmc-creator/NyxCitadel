@@ -101,16 +101,16 @@ export function SentinelPackageBuilder({ incidents }: Props) {
     } catch { /* silent */ } finally { setSaving(false); }
   }
 
-  const FIELDS: { key: string; label: string; rows?: number }[] = [
+  const FIELDS: { key: string; label: string; rows?: number; type?: 'date' }[] = [
     { key: 'facilityName',        label: 'Facility Name' },
     { key: 'contactName',         label: 'Contact Name' },
     { key: 'contactPhone',        label: 'Contact Phone' },
     { key: 'contactEmail',        label: 'Contact Email' },
     { key: 'eventDescription',    label: 'Event Description', rows: 4 },
-    { key: 'rcaDate',             label: 'RCA Completion Date (YYYY-MM-DD)' },
+    { key: 'rcaDate',             label: 'RCA Completion Date', type: 'date' },
     { key: 'contributingFactors', label: 'Contributing Factors Identified', rows: 4 },
     { key: 'actionPlan',          label: 'Action Plan', rows: 5 },
-    { key: 'implementationDate',  label: 'Action Plan Implementation Date' },
+    { key: 'implementationDate',  label: 'Action Plan Implementation Date', type: 'date' },
     { key: 'responsibleParty',    label: 'Responsible Party / Title' },
     { key: 'monitoring',          label: 'Effectiveness Monitoring Method', rows: 3 },
   ];
@@ -147,7 +147,7 @@ export function SentinelPackageBuilder({ incidents }: Props) {
                   <div key={f.key}>
                     <label className="block text-xs font-medium text-slate-400 mb-1">{f.label}</label>
                     <input
-                      type="text"
+                      type={f.type ?? 'text'}
                       value={form[f.key] ?? ''}
                       onChange={e => setField(f.key, e.target.value)}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-teal-500"

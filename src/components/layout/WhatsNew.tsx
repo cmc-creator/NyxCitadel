@@ -100,13 +100,6 @@ export function WhatsNew() {
             >
               User Guide
             </Link>
-            <Link
-              href="/walkthrough"
-              onClick={() => setOpen(false)}
-              className="flex-1 px-3 py-2 text-center text-sm font-medium bg-teal-600 hover:bg-teal-500 text-white rounded-lg transition"
-            >
-              Feature Tour
-            </Link>
           </div>
         </div>
       </div>

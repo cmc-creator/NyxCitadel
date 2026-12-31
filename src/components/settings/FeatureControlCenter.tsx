@@ -19,13 +19,6 @@ const FEATURE_DEFINITIONS: {
     category: 'AI & Intelligence',
   },
   {
-    key: 'vipDemoMode',
-    title: 'VIP Demo Mode & Role Switcher',
-    desc: 'Enable VIP Demo banner, pre-populated Riverside General Hospital data, and hospital persona switcher.',
-    icon: Sliders,
-    category: 'Demo & Presentation',
-  },
-  {
     key: 'surveyorDossier',
     title: '🚨 Surveyor in Lobby (1-Click Readiness Dossier)',
     desc: 'Enable instant unannounced audit dossier generator and printable surveyor entry packet.',
@@ -82,7 +75,6 @@ export function FeatureControlCenter() {
   const resetAll = () => {
     const updated = setFeatureFlags({
       sentryAi: true,
-      vipDemoMode: true,
       surveyorDossier: true,
       hospitalFloorplan: true,
       regulatoryTicker: true,

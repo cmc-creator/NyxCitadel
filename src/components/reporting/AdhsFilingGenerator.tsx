@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   FileWarning,
   CheckCircle2,
@@ -14,20 +14,60 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+interface FacilityInfo {
+  name: string;
+  licenseNumber: string | null;
+  facilityType: string;
+  city: string | null;
+  state: string;
+}
+
+function formatFacilityType(value: string) {
+  return value
+    .toLowerCase()
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function AdhsFilingGenerator() {
   const [incidentType, setIncidentType] = useState('Sentinel Event / Serious Physical Injury');
-  const [patientId, setPatientId] = useState('PT-8942');
+  const [patientId, setPatientId] = useState('');
   const [incidentDate, setIncidentDate] = useState(
     new Date().toISOString().substring(0, 16)
   );
-  const [details, setDetails] = useState(
-    'Patient sustained a minor laceration during physical de-escalation on Unit 1. Treated immediately by attending physician with zero loss of consciousness.'
-  );
+  const [details, setDetails] = useState('');
 
   const [copied, setCopied] = useState(false);
+  const [facility, setFacility] = useState<FacilityInfo | null>(null);
 
-  const facilityName = 'Riverside General Hospital';
-  const adhsLicense = 'AZ-DOH-PSY-84920';
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/facility')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          setFacility({
+            name: data.name,
+            licenseNumber: data.licenseNumber ?? null,
+            facilityType: data.facilityType ?? '',
+            city: data.city ?? null,
+            state: data.state ?? 'AZ',
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const facilityName = facility?.name ?? 'Facility name not recorded';
+  const adhsLicense = facility?.licenseNumber ?? 'License number not recorded';
+  const facilityTypeLabel = facility?.facilityType
+    ? formatFacilityType(facility.facilityType)
+    : 'Facility type not recorded';
+  const facilityLocation = facility?.city ? `${facility.city}, ${facility.state}` : 'Location not recorded';
 
   const generatedFilingText = `ARIZONA DEPARTMENT OF HEALTH SERVICES (ADHS)
 MANDATORY 24-HOUR ADVERSE INCIDENT NOTIFICATION
@@ -36,7 +76,7 @@ Rule Authority: A.A.C. R9-10-108 & A.A.C. R9-10-202
 FACILITY INFORMATION:
 - Facility Name: ${facilityName}
 - ADHS License Number: ${adhsLicense}
-- Facility Type: Acute Psychiatric Inpatient Hospital (Riverside, AZ)
+- Facility Type: ${facilityTypeLabel} (${facilityLocation})
 
 INCIDENT DETAILS:
 - Incident Category: ${incidentType}
@@ -102,6 +142,7 @@ Notification Timestamp: ${new Date().toLocaleString()}`;
             type="text"
             value={patientId}
             onChange={(e) => setPatientId(e.target.value)}
+            placeholder="Enter patient ID or medical record number"
             className="w-full p-2.5 bg-muted border border-border rounded-xl font-semibold"
           />
         </div>
@@ -113,6 +154,7 @@ Notification Timestamp: ${new Date().toLocaleString()}`;
           rows={3}
           value={details}
           onChange={(e) => setDetails(e.target.value)}
+          placeholder="Describe the incident, the response, and the current status"
           className="w-full p-3 bg-muted border border-border rounded-xl focus:ring-2 focus:ring-red-500"
         />
       </div>

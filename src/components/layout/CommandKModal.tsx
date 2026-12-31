@@ -87,12 +87,6 @@ export function CommandKModal() {
         startGeniusTour('executive');
       },
     },
-    {
-      label: 'Open Hospital ROI & Savings Calculator',
-      category: 'Sales',
-      icon: TrendingUp,
-      action: () => router.push('/walkthrough'),
-    },
   ];
 
   const filteredItems = COMMAND_ITEMS.filter((item) =>

@@ -347,10 +347,10 @@ export default async function RootPage() {
                     Try Live Demo
                   </Link>
                   <Link
-                    href="/walkthrough"
+                    href="/guide"
                     className="flex items-center gap-2 px-6 py-3.5 rounded-xl border border-amber-400/20 bg-amber-400/8 hover:bg-amber-400/12 font-semibold text-amber-100 transition-all"
                   >
-                    Watch The Walkthrough
+                    Read the User Guide
                   </Link>
                 </>
               )}
@@ -1049,7 +1049,6 @@ export default async function RootPage() {
                   { label: 'Pricing', href: '#pricing' },
                   { label: 'Regulatory Intel', href: '#intel' },
                   { label: 'User Guide', href: '/guide' },
-                  { label: 'Walkthrough', href: '/walkthrough' },
                 ].filter(({ label }) => !(storeShell && label === 'Pricing')).map(({ label, href }) => (
                   <li key={label}>
                     <a href={href} className="text-xs text-slate-500 hover:text-slate-300 transition-colors">{label}</a>
