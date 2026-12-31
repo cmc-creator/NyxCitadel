@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 
 import { UnannouncedSurveyDossierModal } from '@/components/executive/UnannouncedSurveyDossierModal';
+import { SetupChecklistCard } from '@/components/layout/SetupChecklistCard';
+import { getSetupStatus } from '@/lib/setup-status';
 import { formatDate } from '@/lib/utils';
 import { ExecutiveBoardSummaryWidget } from '@/components/executive/ExecutiveBoardSummaryWidget';
 import { SentinelEventCountdownWidget } from '@/components/executive/SentinelEventCountdownWidget';
@@ -109,6 +111,8 @@ export default async function DashboardPage() {
       ])
     : [null, [], 0, 0, 0, 0, 0, 0];
 
+  const setupStatus = facilityId ? await getSetupStatus(facilityId) : null;
+
   const sentinelIncident = facilityId
     ? await prisma.incidentReport.findFirst({
         where: { facilityId, adhsReportable: true, adhsReported: false },
@@ -159,6 +163,9 @@ export default async function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* First-run setup checklist - only while setup is incomplete */}
+      {setupStatus && <SetupChecklistCard status={setupStatus} />}
 
       {/* State Reporting 24h Countdown Widget */}
       <SentinelEventCountdownWidget

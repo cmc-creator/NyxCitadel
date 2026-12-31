@@ -48,6 +48,7 @@ export interface DeficiencyItem {
   resolvedDate: string | null;
   resolvedBy: string | null;
   notes: string | null;
+  photoUrls: string[];
 }
 
 function daysPastDue(dueDate: string | null, resolvedDate: string | null) {
@@ -162,6 +163,16 @@ export function DeficienciesClient({ items }: { items: DeficiencyItem[] }) {
                       <td className="px-4 py-3 max-w-xs">
                         <p className="text-sm text-foreground leading-snug">{d.description}</p>
                         <p className="text-xs text-slate-500 mt-0.5">{d.location}</p>
+                        {d.photoUrls && d.photoUrls.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {d.photoUrls.map((url) => (
+                              <a key={url} href={url} target="_blank" rel="noreferrer" title="Photo evidence - tap to view full size">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={url} alt="Deficiency photo evidence" className="w-12 h-12 rounded-md object-cover border border-border" />
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <span className={`text-xs px-1.5 py-0.5 rounded border font-medium ${categoryBadge[d.category] ?? 'bg-slate-800 text-muted-foreground/70'}`}>

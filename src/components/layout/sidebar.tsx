@@ -27,6 +27,7 @@ import {
   Target,
   MessageSquareWarning,
   ClipboardCheck,
+  FlaskConical,
   Search,
   Mail,
   Scale,
@@ -149,6 +150,7 @@ const navSections: NavSection[] = [
         tourId: 'surveys',
         children: [
           { href: '/surveys',      label: 'All Surveys',  icon: FileSearch },
+          { href: '/surveys/readiness', label: 'Survey Readiness', icon: ClipboardCheck },
           { href: '/surveys/mock', label: 'Mock Surveys', icon: ClipboardCheck, badge: 'JC', badgeColor: 'bg-teal-100 text-teal-700' },
           { href: '/surveys/new',  label: 'Log Survey',   icon: FileText },
         ],
@@ -244,6 +246,7 @@ const navSections: NavSection[] = [
           { href: '/eoc/map',          label: 'Unit Risk Heatmap', icon: Building2, badge: 'HEATMAP', badgeColor: 'bg-teal-100 text-teal-700' },
           { href: '/eoc/ligature',     label: 'Ligature Risk',  icon: CircleAlert,  badge: 'TJC', badgeColor: 'bg-amber-100 text-amber-700' },
           { href: '/eoc/rounds',       label: 'Safety Rounds',  icon: ClipboardList },
+          { href: '/eoc/rounding',     label: 'Field Rounding', icon: HardHat, badge: 'FIELD', badgeColor: 'bg-amber-100 text-amber-700' },
           { href: '/eoc/deficiencies', label: 'Deficiencies',   icon: AlertTriangle },
           { href: '/eoc/equipment',    label: 'Equipment PM',   icon: Wrench },
         ],
@@ -351,6 +354,7 @@ const navSections: NavSection[] = [
 
 const bottomNavItems: NavItem[] = [
   { href: '/admin',            label: 'Admin Panel',         icon: ShieldCheck },
+  { href: '/admin/sandbox',    label: 'Prospect Sandbox',    icon: FlaskConical },
   { href: '/admin/pilot-kpis', label: 'Pilot KPIs',          icon: BarChart2 },
   { href: '/export',           label: 'Export Center',       icon: Download },
   { href: '/guide',            label: 'User Guide',          icon: BookOpen },

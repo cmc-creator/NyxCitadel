@@ -2,6 +2,7 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { Building2, Globe, Layers } from 'lucide-react';
+import { isSandboxFacility } from '@/lib/sandbox';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Enterprise Command' };
@@ -30,6 +31,7 @@ export default async function EnterpriseCommandPage() {
       facilityType: true,
       bedCount: true,
       isActive: true,
+      subscriptionPlan: true,
       _count: {
         select: {
           users: true,
@@ -53,10 +55,16 @@ export default async function EnterpriseCommandPage() {
       })
     : [];
 
+  // Sandbox facilities hold sample data only. They are listed and labeled,
+  // but never counted in the enterprise totals.
+  const realFacilities = facilities.filter((f) => !isSandboxFacility(f));
+  const realFacilityIds = new Set(realFacilities.map((f) => f.id));
   const openCapsByFacility = new Map(openCapCounts.map((row) => [row.facilityId, row._count._all]));
-  const totalOpenCaps = openCapCounts.reduce((sum, row) => sum + row._count._all, 0);
-  const totalUsers = facilities.reduce((sum, f) => sum + f._count.users, 0);
-  const bedCounts = facilities.map((f) => f.bedCount).filter((n): n is number => n != null);
+  const totalOpenCaps = openCapCounts
+    .filter((row) => realFacilityIds.has(row.facilityId))
+    .reduce((sum, row) => sum + row._count._all, 0);
+  const totalUsers = realFacilities.reduce((sum, f) => sum + f._count.users, 0);
+  const bedCounts = realFacilities.map((f) => f.bedCount).filter((n): n is number => n != null);
   const totalBeds = bedCounts.reduce((sum, n) => sum + n, 0);
 
   return (
@@ -85,10 +93,11 @@ export default async function EnterpriseCommandPage() {
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
             <Building2 className="w-3.5 h-3.5 text-teal-400" /> Facilities
           </p>
-          <p className="text-3xl font-black text-foreground">{facilities.length}</p>
+          <p className="text-3xl font-black text-foreground">{realFacilities.length}</p>
           <p className="text-[10px] text-teal-400 font-medium">
             {bedCounts.length ? `${totalBeds} Licensed Beds Recorded` : 'Bed counts not recorded'}
           </p>
+          <p className="text-[10px] text-muted-foreground">Sample sandboxes are not counted</p>
         </div>
 
         <div className="bg-card border border-teal-500/30 rounded-2xl p-5 space-y-1 shadow-sm">
@@ -106,9 +115,9 @@ export default async function EnterpriseCommandPage() {
         <div className="bg-card border border-teal-500/30 rounded-2xl p-5 space-y-1 shadow-sm">
           <p className="text-xs text-muted-foreground">Active Facilities</p>
           <p className="text-3xl font-black text-foreground">
-            {facilities.filter((f) => f.isActive).length}
+            {realFacilities.filter((f) => f.isActive).length}
           </p>
-          <p className="text-[10px] text-muted-foreground">Of {facilities.length} shown</p>
+          <p className="text-[10px] text-muted-foreground">Of {realFacilities.length} real facilities shown</p>
         </div>
       </div>
 
@@ -140,6 +149,11 @@ export default async function EnterpriseCommandPage() {
                   </div>
 
                   <h3 className="text-sm font-bold text-foreground">{fac.name}</h3>
+                  {isSandboxFacility(fac) && (
+                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      Sample sandbox - not counted in totals
+                    </span>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     {fac.city ? `${fac.city}, ${fac.state}` : 'Location not recorded'}
                   </p>

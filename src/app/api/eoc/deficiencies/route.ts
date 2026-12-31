@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const {
     roundId, location, unit, description,
-    category, severity, assignedTo, dueDate, notes,
+    category, severity, assignedTo, dueDate, notes, photoUrls,
   } = body;
 
   if (!location || !description || !category || !severity) {
@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
       assignedTo: assignedTo ?? null,
       dueDate: dueDate ? new Date(dueDate) : null,
       notes: notes ?? null,
+      photoUrls: Array.isArray(photoUrls) ? photoUrls.filter((u: unknown) => typeof u === 'string') : [],
     },
   });
 
@@ -61,7 +62,7 @@ export async function PATCH(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const body = await req.json();
-  const { id, status, resolvedBy, resolvedDate, verifiedBy, notes } = body;
+  const { id, status, resolvedBy, resolvedDate, verifiedBy, notes, photoUrls } = body;
 
   if (!id) return NextResponse.json({ error: 'Missing deficiency id.' }, { status: 400 });
 
@@ -73,6 +74,7 @@ export async function PATCH(req: NextRequest) {
       resolvedDate: resolvedDate ? new Date(resolvedDate) : undefined,
       verifiedBy: verifiedBy ?? undefined,
       notes: notes ?? undefined,
+      photoUrls: Array.isArray(photoUrls) ? photoUrls.filter((u: unknown) => typeof u === 'string') : undefined,
     },
   });
 

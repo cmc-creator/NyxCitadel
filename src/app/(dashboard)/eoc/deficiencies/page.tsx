@@ -36,6 +36,7 @@ export default async function DeficienciesPage() {
       : null,
     resolvedBy: d.resolvedBy ?? null,
     notes: d.notes ?? null,
+    photoUrls: d.photoUrls ?? [],
   }));
 
   return (

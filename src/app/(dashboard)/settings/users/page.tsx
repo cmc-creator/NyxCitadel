@@ -5,6 +5,7 @@ import {
   Users, Plus, PencilLine, ShieldOff, ShieldCheck,
   Eye, EyeOff, Loader2, CheckCircle2, AlertCircle, X,
 } from 'lucide-react';
+import { InvitesSection } from '@/components/settings/InvitesSection';
 
 interface AppUser {
   id: string;
@@ -363,6 +364,7 @@ export default function UsersSettingsPage() {
               </div>
             </section>
           )}
+          <InvitesSection />
         </>
       )}
     </div>
